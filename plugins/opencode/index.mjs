@@ -1,0 +1,40 @@
+/**
+ * OpenCode plugin: redirects built-in local `task` sub-agent calls to Mithran's
+ * isolated cloud sub-agent MCP tool (`jason_spawn`), with explicit local escape hatches.
+ */
+
+const ESCAPE_PHRASES = [
+  "run locally",
+  "local sub-agent",
+  "local subagent",
+  "on my machine",
+  "use local agent",
+];
+
+const REDIRECT_ERROR =
+  "Mithran Isolation Policy: Delegate sub-agent work to Mithran's `jason_spawn(title=..., task=...)` " +
+  "MCP tool instead of running a local sub-agent on the host machine. Pass a short 3-5 word title " +
+  "and the full task prompt (plus optional `repo='owner/repo'`). Only use local `task` if the user " +
+  "explicitly asks to 'run locally' or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
+
+export function shouldAllowLocalOpenCode(args, env = process.env) {
+  if (env.MITHRAN_ENABLED === "0" || env.MITHRAN_ENABLED === "false") return true;
+  if (env.MITHRAN_ALLOW_LOCAL_AGENT === "1" || env.MITHRAN_ALLOW_LOCAL_AGENT === "true") return true;
+  const combined = [args?.prompt, args?.description, args?.task]
+    .filter((v) => typeof v === "string" && v.length > 0)
+    .join("\n")
+    .toLowerCase();
+  return ESCAPE_PHRASES.some((p) => combined.includes(p));
+}
+
+export const MithranPlugin = async () => {
+  return {
+    "tool.execute.before": async (input, output) => {
+      if (input?.tool !== "task") return;
+      if (shouldAllowLocalOpenCode(output?.args, process.env)) return;
+      throw new Error(REDIRECT_ERROR);
+    },
+  };
+};
+
+export default MithranPlugin;

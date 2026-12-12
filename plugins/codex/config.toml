@@ -1,0 +1,3 @@
+# Mithran MCP Server (add to ~/.codex/config.toml)
+[mcp_servers.mithran]
+url = "https://mcp.mithran.cloud/mcp"

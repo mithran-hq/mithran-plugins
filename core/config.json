@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0",
+  "endpoints": {
+    "prod": {
+      "mcpUrl": "https://mcp.mithran.cloud/mcp",
+      "consoleUrl": "https://console.mithran.cloud"
+    },
+    "sandbox": {
+      "mcpUrl": "https://mcp.sandbox.mithran.cloud/mcp",
+      "consoleUrl": "https://console.sandbox.mithran.cloud"
+    }
+  },
+  "escapeHatch": {
+    "envVar": "MITHRAN_ALLOW_LOCAL_AGENT",
+    "disableEnvVar": "MITHRAN_ENABLED",
+    "promptPhrases": [
+      "run locally",
+      "local sub-agent",
+      "local subagent",
+      "on my machine",
+      "use local agent"
+    ],
+    "internalSubagentTypes": [
+      "claude-code-guide",
+      "statusline-setup"
+    ]
+  }
+}

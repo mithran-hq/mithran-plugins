@@ -1,0 +1,14 @@
+{
+  "name": "mithran",
+  "version": "0.1.0",
+  "description": "Delegate sub-agents to Mithran isolated cloud sandboxes with automatic model/effort routing and zero-credential guest isolation.",
+  "author": {
+    "name": "Mithran",
+    "url": "https://mithran.ai"
+  },
+  "homepage": "https://console.mithran.cloud",
+  "repository": "https://github.com/mithran-hq/mithran-plugins",
+  "license": "Apache-2.0",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json"
+}

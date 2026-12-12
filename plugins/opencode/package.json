@@ -1,0 +1,25 @@
+{
+  "name": "@mithran-hq/opencode-plugin",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "OpenCode plugin that redirects local sub-agent tasks to Mithran isolated cloud sandboxes.",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mithran-hq/mithran-plugins.git",
+    "directory": "plugins/opencode"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
