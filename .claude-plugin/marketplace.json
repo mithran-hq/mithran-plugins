@@ -12,13 +12,7 @@
     {
       "name": "mithran",
       "source": "./plugins/claude-code",
-      "description": "Delegate sub-agents to Mithran isolated cloud sandboxes (production).",
-      "version": "0.1.0"
-    },
-    {
-      "name": "mithran-sandbox",
-      "source": "./plugins/claude-code-sandbox",
-      "description": "Delegate sub-agents to Mithran isolated cloud sandboxes (sandbox environment).",
+      "description": "Delegate sub-agents to Mithran isolated cloud sandboxes.",
       "version": "0.1.0"
     }
   ]

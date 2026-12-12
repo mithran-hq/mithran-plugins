@@ -98,7 +98,8 @@ test("Setup CLI configures Claude, Cursor, OpenCode, and Antigravity cleanly", (
 test("Claude Code marketplace manifests and synced hooks are valid and in sync", () => {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
   const mp = JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "utf8"));
-  assert.equal(mp.plugins.length, 2);
+  assert.equal(mp.plugins.length, 1);
+  assert.equal(mp.plugins[0].name, "mithran");
   const coreHook = fs.readFileSync(path.join(root, "core", "hooks", "redirect-subagent.mjs"), "utf8");
   for (const dir of ["claude-code", "claude-code-sandbox"]) {
     const synced = fs.readFileSync(path.join(root, "plugins", dir, "hooks", "redirect-subagent.mjs"), "utf8");

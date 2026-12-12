@@ -9,7 +9,6 @@ Official plugins, isolation hooks, and universal setup CLI for connecting AI cod
 /plugin marketplace add mithran-hq/mithran-plugins
 /plugin install mithran@mithran-plugins
 ```
-*(Sandbox testers: `/plugin install mithran-sandbox@mithran-plugins`)*
 
 ### Universal CLI (Claude Code, OpenCode, Cursor, Antigravity)
 ```bash
@@ -33,7 +32,7 @@ For **Claude Code** (`PreToolUse` on `Agent|Task`) and **OpenCode** (`tool.execu
 ## Repository Layout
 
 - `core/` — Single source of truth (`policy.md`, `config.json`, `hooks/redirect-subagent.mjs`)
-- `.claude-plugin/marketplace.json` — Native Claude Code marketplace (`mithran` + `mithran-sandbox`)
+- `.claude-plugin/marketplace.json` — Native Claude Code marketplace (`mithran`)
 - `plugins/claude-code/` & `plugins/claude-code-sandbox/` — Claude Code plugins
 - `plugins/opencode/` — `@mithran-hq/opencode-plugin`
 - `plugins/cursor/` — Cursor MCP + `alwaysApply` rule
