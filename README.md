@@ -4,22 +4,27 @@ Official plugins, isolation hooks, and universal setup CLI for connecting AI cod
 
 ## Quick Install
 
-### Claude Code (Native Marketplace)
+### Claude Code (Terminal CLI or Interactive Session)
+Run in your terminal:
+```bash
+claude plugin marketplace add mithran-hq/mithran-plugins && claude plugin install mithran@mithran-plugins
+```
+Or inside an active Claude Code session (run each command separately):
 ```text
 /plugin marketplace add mithran-hq/mithran-plugins
 /plugin install mithran@mithran-plugins
 ```
 
-### Universal CLI (Claude Code, OpenCode, Cursor, Antigravity)
-```bash
-npx @mithran-hq/setup
-```
-*(Sandbox testers: `npx @mithran-hq/setup --sandbox`)*
+### Claude.ai / Claude Desktop (Web & Desktop Marketplace)
+1. Open **claude.ai → Plugins → Add ∨ → Add marketplace** and enter `https://github.com/mithran-hq/mithran-plugins`.
+2. Under **From your marketplaces**, open **Mithran** and click **Add**.
+3. In the connector prompt, click **Add…** next to **mithran** and sign in via OAuth 2.1.
 
-### Claude.ai / Claude Desktop / ChatGPT
-Add the remote MCP connector URL directly (OAuth 2.1, zero static keys):
-- Production: `https://mcp.mithran.cloud/mcp`
-- Sandbox: `https://mcp.sandbox.mithran.cloud/mcp`
+*(Or add `https://mcp.mithran.cloud/mcp` directly via **Add ∨ → Add custom connector** if you only want the MCP server without the sub-agent isolation hook.)*
+
+### Other MCP Clients (OpenCode, Cursor, Antigravity)
+Connect to the Streamable HTTP MCP endpoint directly (RFC 7591 / OAuth 2.1 PKCE, zero static keys):
+- `https://mcp.mithran.cloud/mcp`
 
 ## Sub-Agent Isolation Hook
 
