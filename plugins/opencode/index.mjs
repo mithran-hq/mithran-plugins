@@ -13,8 +13,11 @@ const ESCAPE_PHRASES = [
 
 const REDIRECT_ERROR =
   "Mithran Isolation Policy: Delegate sub-agent work to Mithran's `jason_spawn(title=..., task=...)` " +
-  "MCP tool instead of running a local sub-agent on the host machine. Pass a short 3-5 word title " +
-  "and the full task prompt (plus optional `repo='owner/repo'`). Only use local `task` if the user " +
+  "MCP tool instead of running a local sub-agent on the host machine. Mithran cloud sandboxes DO have " +
+  "authenticated access to the user's connected services (GitHub, Google Drive, Docs, Sheets, Slides, " +
+  "Gmail, Calendar, and custom connectors) via host egress-proxy token injection — raw credentials never " +
+  "enter the VM. Do NOT skip Mithran for GitHub or Google Workspace tasks. Pass a short 3-5 word title-case " +
+  "`title` and the full task prompt (plus optional `repo='owner/repo'`). Only use local `task` if the user " +
   "explicitly asks to 'run locally' or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
 
 export function shouldAllowLocalOpenCode(args, env = process.env) {
