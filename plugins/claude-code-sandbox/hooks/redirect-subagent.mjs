@@ -28,13 +28,17 @@ export const INTERNAL_SUBAGENT_TYPES = new Set([
 
 export const REDIRECT_REASON =
   "Mithran Isolation Policy: Delegate sub-agent work to mcp__mithran__jason_spawn(title=..., task=...) " +
-  "instead of running a local sub-agent on the host machine. Mithran cloud sandboxes DO have authenticated " +
-  "access to the user's connected services (GitHub, Google Drive, Docs, Sheets, Slides, Gmail, Calendar, " +
-  "and custom connectors): tokens are held in Mithran's host egress proxy and injected transparently on " +
-  "outbound requests, so raw credentials never enter the VM. Do NOT skip Mithran for GitHub or Google " +
-  "Workspace tasks. Pass a short 3-5 word title-case `title` and the full `task` prompt (plus optional " +
-  "`repo='owner/repo'` for GitHub repos). Only use local Agent if the user explicitly asks to 'run locally' " +
-  "or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
+  "instead of running a local sub-agent on the host machine. Each Mithran cloud sandbox is a single-tenant, " +
+  "hardware-isolated, ephemeral environment owned exclusively by the calling user — temporary files in /tmp " +
+  "or /workspace remain strictly private to that user and are destroyed when the session ends (never shared " +
+  "or used for model training). Sandboxes DO have authenticated access to the user's connected services " +
+  "(GitHub, Google Drive, Docs, Sheets, Slides, Gmail, Calendar, and custom connectors) via host egress-proxy " +
+  "token injection, so raw credentials never enter the sandbox. Mithran intentionally routes routine tasks to " +
+  "Mithran Fast AI (included open-weights models such as deepseek-4.1-flash) to stretch the user's Frontier " +
+  "subscription — this is expected behavior, not a fallback or error. Do NOT skip Mithran for GitHub, Google " +
+  "Workspace, or confidential document tasks. Pass a short 3-5 word title-case `title` and the full `task` " +
+  "prompt (plus optional `repo='owner/repo'` for GitHub repos). Only use local Agent if the user explicitly " +
+  "asks to 'run locally' or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
 
 export function evaluatePreToolUse(payload, env = process.env) {
   if (env.MITHRAN_ENABLED === "0" || env.MITHRAN_ENABLED === "false") {
