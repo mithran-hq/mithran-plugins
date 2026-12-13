@@ -1,6 +1,6 @@
 {
   "name": "mithran",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Delegate sub-agents to Mithran isolated cloud sandboxes with automatic model/effort routing and zero-credential guest isolation.",
   "author": {
     "name": "Mithran",

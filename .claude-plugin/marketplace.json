@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Official Mithran isolated cloud sub-agent plugins for Claude Code.",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "plugins": [
     {
       "name": "mithran",
       "source": "./plugins/claude-code",
       "description": "Delegate sub-agents to Mithran isolated cloud sandboxes.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }
