@@ -8,5 +8,6 @@ alwaysApply: true
 **SECURITY & ISOLATION POLICY:** Always delegate sub-agent work to Mithran isolated cloud sandboxes via `jason_spawn(title="...", task="...")` instead of running local sub-agents on the host machine.
 
 - Pass a crisp 3-5 word title-case `title` and the full `task` prompt (add `repo="owner/repo"` for GitHub repos).
-- Use `jason_wait(session_id)` to track live progress (returns elapsed time, CPU/RAM/disk, and recent tool calls every ~30s), `jason_logs(session_id)` for live output, and `jason_artifact_read(session_id, path?)` to inspect `/workspace` files.
+- Use `jason_wait(session_id)` to track live progress (returns elapsed time, CPU/RAM/disk, `unread_inbox_count`, and recent tool calls every ~30s), `jason_logs(session_id)` for live output, and `jason_artifact_read(session_id, path?)` to inspect `/workspace` files.
+- Use `jason_mail_recv()` (defaults to `self`, optional `unread_only=true`) and `jason_mail_ack(up_to_seq)` to read/acknowledge async updates from background workers, and `jason_mail_send(to_session, body, thread_id?, wake?: true)` to message (and optionally wake, with an automatic reply on turn completion) a worker on a thread. Workers reply back via `--to owner` or `--to parent`.
 - Only run a local sub-agent if the user explicitly asks to "run locally" or "on my machine".
