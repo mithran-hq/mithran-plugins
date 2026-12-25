@@ -9,7 +9,7 @@ Use this skill when coordinating across multiple Mithran Cloud Workers (`s-*`) a
 
 ## 1. Self-Identity
 
-- **Cloud Sessions (`cw-*`):** Your session ID is exported in `$MITHRAN_SESSION_ID` and printed in `/etc/claude-code/CLAUDE.md`. When calling `jason_ls(include_cloud_sessions=true)`, the response includes top-level `caller_session_id` (derived from `X-Jason-Parent-Session` when owned by you) and marks your session with `is_self: true`.
+- **Cloud Sessions (`cw-*`):** Your session ID is exported in `$MITHRAN_SESSION_ID` and printed in `/etc/claude-code/CLAUDE.md`. When calling `jason_ls(include_cloud_sessions=true)`, the response includes top-level `caller_session_id` (derived from `X-Jason-Parent-Session` when owned by you, matching `$MITHRAN_SESSION_ID`) and each session's `alias`. Inside a sandbox, calling `aegis-fcfleet-guest peers` (`GET /v1/mail/peers`) returns `caller_session_id` and marks your entry with `is_self: true`.
 - **Cloud Workers (`s-*`):** Your worker session ID is exported in `$MITHRAN_WORKER_SESSION_ID` and printed in `/etc/claude-code/CLAUDE.md`. Calling `aegis-fcfleet-guest peers` returns top-level `caller_session_id` and marks your worker entry with `is_self: true`.
 
 ## 2. Fleet Peer Discovery (ZDR-Safe)
@@ -87,7 +87,7 @@ Mail is **always persisted durably first**. If a wake cannot be dispatched, the 
 - **Rate limit (`10/5m`):** Maximum `10` wakes per rolling `5`-minute window per thread (`peer_wake_rate_limited`).
 - **Target cooldown (`3s`):** Minimum `3s` cooldown between wakes to the same target worker (`target_cooldown`).
 - **Self-wake & busy/terminal targets:** Self-wake is denied (`self_wake_forbidden`); busy active-turn workers (`target_busy`), stopped/terminal workers (`target_not_wakeable`), and the owner inbox (`owner_inbox_passive`) are never woken.
-- **Cloud Session passive mailbox (`cw-*`):** Interactive Cloud Sessions never receive unsolicited autonomous turns. Targeting a `cw-*` session with `--wake` / `wake: true` persists the mail durably and skips wake with `wake_skipped_reason: "cloud_session_passive"`. Cloud Sessions surface unread mail via a lightweight fail-open `UserPromptSubmit` hook hint (metadata only: count, senders, threads, optional subjects — never bodies); read with `jason_mail_recv(session_id="self", unread_only=true)` (or `session_id="$MITHRAN_SESSION_ID"`) and acknowledge with `jason_mail_ack(up_to_seq)`.
+- **Cloud Session passive mailbox (`cw-*`):** Interactive Cloud Sessions never receive unsolicited autonomous turns. Targeting a `cw-*` session with `--wake` / `wake: true` persists the mail durably and skips wake with `wake_skipped_reason: "cloud_session_passive"`. Cloud Sessions surface unread mail via a lightweight fail-open `UserPromptSubmit` hook hint (metadata only: count, senders, threads, optional subjects — never bodies); read the Cloud Session mailbox with `jason_mail_recv(session_id="<cw-id>", unread_only=true)` (using `<cw-id>` from `$MITHRAN_SESSION_ID` or `caller_session_id`; `session_id="self"` reads the owner inbox) and acknowledge with `jason_mail_ack(up_to_seq)`.
 - **Escalation rule:** When `wake_skipped_reason` is `peer_wake_hop_limit` (or `peer_wake_rate_limited`), do **not** retry peer wake in a loop. Escalate to `owner` or `parent`:
   ```bash
   /usr/local/bin/aegis-fcfleet-guest mail-send \
