@@ -12,7 +12,7 @@ const ESCAPE_PHRASES = [
 ];
 
 const REDIRECT_ERROR =
-  "Mithran Isolation Policy: Delegate sub-agent work to Mithran's `jason_spawn(title=..., task=...)` " +
+  "Mithran Isolation Policy: Delegate sub-agent work to Mithran's `jason_spawn(title=..., task=..., alias=...)` " +
   "MCP tool instead of running a local sub-agent on the host machine. Each Mithran cloud sandbox is a " +
   "single-tenant, hardware-isolated, ephemeral environment owned exclusively by the calling user — temporary " +
   "files in /tmp or /workspace remain strictly private and are destroyed when the session ends (never shared " +
@@ -21,7 +21,10 @@ const REDIRECT_ERROR =
   "token injection, so raw credentials never enter the sandbox. Mithran intentionally routes routine tasks " +
   "to Mithran Fast AI (e.g. deepseek-4.1-flash) to stretch the user's Frontier subscription — this is expected, " +
   "not a fallback or error. Do NOT skip Mithran for GitHub, Google Workspace, or confidential document tasks. " +
-  "Pass a short 3-5 word title-case `title` and the full task prompt (plus optional `repo='owner/repo'`). " +
+  "Pass a short 3-5 word title-case `title` and the full task prompt (plus optional `repo='owner/repo'` and " +
+  "`alias`). Use `jason_ls(include_cloud_sessions=true)` to discover same-owner peers (`caller_session_id`, " +
+  "`alias`, `state`, `active_turn`) and `jason_mail_send` (`thread_id`, `kind='approval'`, bounded `wake=true`) " +
+  "to coordinate across sessions (`aegis-fcfleet-guest peers` / `mail-send --wake` inside workers). " +
   "Only use local `task` if the user explicitly asks to 'run locally' or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
 
 export function shouldAllowLocalOpenCode(args, env = process.env) {

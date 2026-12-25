@@ -34,11 +34,19 @@ For **Claude Code** (`PreToolUse` on `Agent|Task`) and **OpenCode** (`tool.execu
 - Include `"run locally"` or `"on my machine"` in the prompt, or
 - Set `MITHRAN_ALLOW_LOCAL_AGENT=1` (or `MITHRAN_ENABLED=0`).
 
+## Fleet Coordination (`mithran-fleet` Skill, v0.2.0)
+
+The `mithran` and `mithran-sandbox` Claude Code plugins package the `mithran-fleet` skill (`core/skills/mithran-fleet/SKILL.md`), synced across client rules:
+
+- **Self-identity & peer discovery:** Cloud Sessions export `$MITHRAN_SESSION_ID` (with passive unread-mail prompt hints) and Cloud Workers export `$MITHRAN_WORKER_SESSION_ID`. Call `jason_ls(include_cloud_sessions=true)` from MCP (returns `caller_session_id` and `is_self`) or `/usr/local/bin/aegis-fcfleet-guest peers` inside sandboxes for ZDR-safe peer metadata (`session_id`, `alias`, `title`, `kind`, `state`, `active_turn`).
+- **Named aliases:** Pass `alias` to `jason_spawn(alias="...")` (`^[a-z0-9][a-z0-9_-]{0,63}$`, excluding reserved names `self`/`owner`/`parent`/`all`/`me`/`inbox` and prefixes `inbox@`/`s-`/`cw-`). Aliases are unique per active owner and released automatically on stop, eviction, or archive.
+- **Threads, approvals, and bounded wake:** Scope cross-session conversations with `thread_id` (`--thread`), request sign-off with `kind: "approval"` (`--kind approval`), and wake idle `s-*` workers via `jason_mail_send(..., wake=true)` or `aegis-fcfleet-guest mail-send --wake` (hop limit `5`, `10/5m` rate limit, `3s` target cooldown, passive Cloud Session mailbox with `cloud_session_passive`, escalating to `owner` or `parent` on `peer_wake_hop_limit`).
+
 ## Repository Layout
 
-- `core/` — Single source of truth (`policy.md`, `config.json`, `hooks/redirect-subagent.mjs`)
-- `.claude-plugin/marketplace.json` — Native Claude Code marketplace (`mithran`)
-- `plugins/claude-code/` & `plugins/claude-code-sandbox/` — Claude Code plugins
+- `core/` — Single source of truth (`policy.md`, `config.json`, `hooks/redirect-subagent.mjs`, `skills/mithran-fleet/SKILL.md`)
+- `.claude-plugin/marketplace.json` — Native Claude Code marketplace (`mithran`, v0.2.0)
+- `plugins/claude-code/` & `plugins/claude-code-sandbox/` — Claude Code plugins (with packaged `skills/mithran-fleet/SKILL.md`)
 - `plugins/opencode/` — `@mithran-hq/opencode-plugin`
 - `plugins/cursor/` — Cursor MCP + `alwaysApply` rule
 - `plugins/antigravity/` — Antigravity plugin
