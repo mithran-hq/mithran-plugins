@@ -22,8 +22,20 @@ Or inside an active Claude Code session (run each command separately):
 
 *(Or add `https://mcp.mithran.cloud/mcp` directly via **Add ∨ → Add custom connector** if you only want the MCP server without the sub-agent isolation hook.)*
 
-### Other MCP Clients (OpenCode, Cursor, Antigravity)
-Connect to the Streamable HTTP MCP endpoint directly (RFC 7591 / OAuth 2.1 PKCE, zero static keys):
+### Codex CLI
+```bash
+codex mcp add mithran --url https://mcp.mithran.cloud/mcp
+```
+Or run `npx @mithran-hq/setup codex` (writes `[mcp_servers.mithran]` to `~/.codex/config.toml`; see `plugins/codex/`).
+
+### Grok Build CLI
+```bash
+grok mcp add --transport http mithran https://mcp.mithran.cloud/mcp
+```
+Or run `npx @mithran-hq/setup grok` (writes `[mcp_servers.mithran]` to `~/.grok/config.toml`; see `plugins/grok/`).
+
+### Antigravity (CLI & IDE), Cursor, and OpenCode
+Run `npx @mithran-hq/setup [agy|cursor|opencode|all]` or connect directly to the Streamable HTTP MCP endpoint (RFC 7591 / OAuth 2.1 PKCE, zero static keys):
 - `https://mcp.mithran.cloud/mcp`
 
 ## Sub-Agent Isolation Hook
@@ -40,6 +52,7 @@ The `mithran` and `mithran-sandbox` Claude Code plugins package the `mithran-fle
 
 - **Self-identity & peer discovery:** Cloud Sessions export `$MITHRAN_SESSION_ID` (with passive unread-mail prompt hints) and Cloud Workers export `$MITHRAN_WORKER_SESSION_ID`. Call `jason_ls(include_cloud_sessions=true)` from MCP (returns `caller_session_id` and `alias`) or `/usr/local/bin/aegis-fcfleet-guest peers` inside sandboxes (returns `caller_session_id` and `is_self`) for ZDR-safe peer metadata (`session_id`, `alias`, `title`, `kind`, `state`, `active_turn`).
 - **Named aliases:** Pass `alias` to `jason_spawn(alias="...")` (`^[a-z0-9][a-z0-9_-]{0,63}$`, excluding reserved names `self`/`owner`/`parent`/`all`/`me`/`inbox` and prefixes `inbox@`/`s-`/`cw-`). Aliases are unique per active owner and released automatically on stop, eviction, or archive.
+- **Context reset (`/clear`):** Pass `reset_context=true` to `jason_send(session_id, task="...", reset_context=true)` to start a fresh context window inside the existing `/workspace` without losing files (optionally switching `agent`/`model` for a clean second-opinion review).
 - **Threads, approvals, and bounded wake:** Scope cross-session conversations with `thread_id` (`--thread`), request sign-off with `kind: "approval"` (`--kind approval`), and wake idle `s-*` workers via `jason_mail_send(..., wake=true)` or `aegis-fcfleet-guest mail-send --wake` (hop limit `5`, `10/5m` rate limit, `3s` target cooldown, passive Cloud Session mailbox with `cloud_session_passive`, escalating to `owner` or `parent` on `peer_wake_hop_limit`).
 
 ## Repository Layout
@@ -49,6 +62,7 @@ The `mithran` and `mithran-sandbox` Claude Code plugins package the `mithran-fle
 - `plugins/claude-code/` & `plugins/claude-code-sandbox/` — Claude Code plugins (with packaged `skills/mithran-fleet/SKILL.md`)
 - `plugins/opencode/` — `@mithran-hq/opencode-plugin`
 - `plugins/cursor/` — Cursor MCP + `alwaysApply` rule
-- `plugins/antigravity/` — Antigravity plugin
-- `plugins/codex/` — Codex CLI config snippet
-- `packages/setup-cli/` — `@mithran-hq/setup` CLI
+- `plugins/antigravity/` — Antigravity plugin (`mcp.json` + sub-agent rules)
+- `plugins/codex/` — Codex CLI config snippet + sub-agent rules
+- `plugins/grok/` — Grok Build CLI config snippet + sub-agent rules
+- `packages/setup-cli/` — `@mithran-hq/setup` CLI (`claude`, `codex`, `agy`, `grok`, `cursor`, `opencode`)
