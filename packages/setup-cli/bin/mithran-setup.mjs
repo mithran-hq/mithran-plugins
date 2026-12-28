@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Universal Mithran Setup CLI (`npx @mithran-hq/setup [--sandbox] [claude|opencode|cursor|agy|codex|all]`)
+ * Universal Mithran Setup CLI (`npx @mithran-hq/setup [--sandbox] [claude|opencode|cursor|agy|codex|grok|all]`)
  *
  * Auto-detects installed AI tools and configures Mithran's remote MCP server
  * (OAuth 2.1, zero static keys) plus the strict sub-agent isolation hook/rules.
@@ -56,6 +56,7 @@ alwaysApply: true
 - Pass a crisp 3-5 word title-case \`title\` and the full \`task\` prompt (add \`repo="owner/repo"\` for GitHub repos, and optional \`alias\` matching \`^[a-z0-9][a-z0-9_-]{0,63}$\`, excluding reserved names \`self\`/\`owner\`/\`parent\`/\`all\`/\`me\`/\`inbox\` and prefixes \`inbox@\`/\`s-\`/\`cw-\`, released automatically on stop/evict/archive).
 - Discover same-owner Cloud Workers (\`s-*\`) and Cloud Sessions (\`cw-*\`) via \`jason_ls(include_cloud_sessions=true)\` (\`caller_session_id\`, \`alias\`, \`state\`, \`active_turn\`). Inside sandboxes, run \`aegis-fcfleet-guest peers\` (returns \`caller_session_id\` and \`is_self\`; \`$MITHRAN_SESSION_ID\` in Cloud Sessions; \`$MITHRAN_WORKER_SESSION_ID\` in workers).
 - Use \`jason_wait(session_id)\` to track live progress (returns elapsed time, CPU/RAM/disk, \`unread_inbox_count\`, and recent tool calls every ~30s), \`jason_logs(session_id)\` for live output, and \`jason_artifact_read(session_id, path?)\` to inspect \`/workspace\` files.
+- Continue in the same sandbox with \`jason_send(session_id, task="...")\`, or pass \`reset_context=true\` to start a fresh context window inside the existing \`/workspace\` without losing files (optionally switching \`agent\`/\`model\`).
 - Use \`jason_mail_recv()\` (defaults to \`self\` for owner inbox, or \`session_id="<cw-id>"\` from \`$MITHRAN_SESSION_ID\` / \`caller_session_id\` for a Cloud Session's passive mailbox; optional \`unread_only=true\`) and \`jason_mail_ack(up_to_seq)\` to read/acknowledge async updates (Cloud Sessions have a passive mailbox with unread-mail prompt hints), and \`jason_mail_send(to_session, body, thread_id?, kind?, wake?: true)\` to coordinate across independent sessions via \`thread_id\` (supports \`kind: "approval"\`, active \`alias\` targets, and bounded \`wake\` on idle \`s-*\` workers). Inside workers, \`aegis-fcfleet-guest mail-send --to <alias|session_id|owner|parent> --thread <id> [--kind approval] [--wake]\` enforces hop limit 5, 10/5m rate limit, and 3s cooldown (Cloud Sessions remain passive; escalate to \`owner\` or \`parent\` on \`peer_wake_hop_limit\`).
 - Only run a local sub-agent if the user explicitly asks to "run locally" or "on my machine".
 `;
@@ -147,6 +148,23 @@ export function configureOpenCode(homeDir, ep) {
   return `OpenCode configured (MCP -> ${ep.mcpUrl} + @mithran-hq/opencode-plugin)`;
 }
 
+function upsertMcpServerToml(filePath, mcpUrl) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
+  const section = `[mcp_servers.mithran]\nurl = "${mcpUrl}"\n`;
+  const sectionRe = /^\[mcp_servers\.mithran\][^\S\r\n]*\r?\n(?:(?!\[)[^\r\n]*\r?\n?)*/m;
+  let updated;
+  if (sectionRe.test(existing)) {
+    updated = existing.replace(sectionRe, section);
+  } else {
+    const sep = existing.length === 0 ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
+    updated = `${existing}${sep}${section}`;
+  }
+  const tmp = `${filePath}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, updated, "utf8");
+  fs.renameSync(tmp, filePath);
+}
+
 export function configureAntigravity(homeDir, ep) {
   const agyDir = path.join(homeDir, ".gemini", "antigravity");
   const mcpPath = path.join(agyDir, "mcp_config.json");
@@ -155,6 +173,18 @@ export function configureAntigravity(homeDir, ep) {
   cfg.mcpServers.mithran = { serverUrl: ep.mcpUrl };
   writeJsonAtomic(mcpPath, cfg);
   return `Antigravity configured (MCP -> ${ep.mcpUrl})`;
+}
+
+export function configureCodex(homeDir, ep) {
+  const tomlPath = path.join(homeDir, ".codex", "config.toml");
+  upsertMcpServerToml(tomlPath, ep.mcpUrl);
+  return `Codex configured (MCP -> ${ep.mcpUrl})`;
+}
+
+export function configureGrok(homeDir, ep) {
+  const tomlPath = path.join(homeDir, ".grok", "config.toml");
+  upsertMcpServerToml(tomlPath, ep.mcpUrl);
+  return `Grok Build configured (MCP -> ${ep.mcpUrl})`;
 }
 
 export function detectInstalledTools(homeDir) {
@@ -168,8 +198,17 @@ export function detectInstalledTools(homeDir) {
   if (fs.existsSync(path.join(homeDir, ".config", "opencode"))) {
     found.push("opencode");
   }
-  if (fs.existsSync(path.join(homeDir, ".gemini", "antigravity"))) {
+  if (
+    fs.existsSync(path.join(homeDir, ".gemini", "antigravity")) ||
+    fs.existsSync(path.join(homeDir, ".agy"))
+  ) {
     found.push("agy");
+  }
+  if (fs.existsSync(path.join(homeDir, ".codex"))) {
+    found.push("codex");
+  }
+  if (fs.existsSync(path.join(homeDir, ".grok"))) {
+    found.push("grok");
   }
   return found;
 }
@@ -177,7 +216,7 @@ export function detectInstalledTools(homeDir) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
-    console.log(`Usage: npx @mithran-hq/setup [--sandbox] [claude|opencode|cursor|agy|all]
+    console.log(`Usage: npx @mithran-hq/setup [--sandbox] [claude|opencode|cursor|agy|codex|grok|all]
 
 Options:
   --sandbox   Point to Mithran sandbox (${ENDPOINTS.sandbox.mcpUrl})
@@ -215,8 +254,14 @@ Options:
       case "antigravity":
         console.log("  ✓ " + configureAntigravity(homeDir, ep));
         break;
+      case "codex":
+        console.log("  ✓ " + configureCodex(homeDir, ep));
+        break;
+      case "grok":
+        console.log("  ✓ " + configureGrok(homeDir, ep));
+        break;
       default:
-        console.error(`  ! Unknown target '${t}' (supported: claude, opencode, cursor, agy, all)`);
+        console.error(`  ! Unknown target '${t}' (supported: claude, opencode, cursor, agy, codex, grok, all)`);
         process.exitCode = 1;
     }
   }

@@ -1,0 +1,6 @@
+# Mithran MCP Server for Grok Build CLI
+# Quick CLI command:
+#   grok mcp add --transport http mithran https://mcp.mithran.cloud/mcp
+# Or add directly to ~/.grok/config.toml:
+[mcp_servers.mithran]
+url = "https://mcp.mithran.cloud/mcp"

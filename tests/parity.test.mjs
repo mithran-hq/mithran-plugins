@@ -4,7 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { configureCursor } from "../packages/setup-cli/bin/mithran-setup.mjs";
+import {
+  configureAntigravity,
+  configureCodex,
+  configureCursor,
+  configureGrok,
+  detectInstalledTools,
+} from "../packages/setup-cli/bin/mithran-setup.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 
@@ -110,6 +116,8 @@ test("Policy, Cursor, Antigravity, OpenCode, Setup CLI, and README stay in parit
     "core/policy.md",
     "plugins/cursor/rules/mithran.mdc",
     "plugins/antigravity/rules/mithran-subagents.md",
+    "plugins/codex/rules/mithran-subagents.md",
+    "plugins/grok/rules/mithran-subagents.md",
     "README.md",
   ];
   const sharedTokens = [
@@ -125,6 +133,7 @@ test("Policy, Cursor, Antigravity, OpenCode, Setup CLI, and README stay in parit
     "aegis-fcfleet-guest mail-send",
     "--wake",
     "peer_wake_hop_limit",
+    "reset_context=true",
   ];
 
   for (const rel of ruleDocs) {
@@ -194,6 +203,10 @@ test("Zero internal LLM/cloud/infra provider names appear in skills, rules, mani
     "core/policy.md",
     "plugins/cursor/rules/mithran.mdc",
     "plugins/antigravity/rules/mithran-subagents.md",
+    "plugins/codex/config.toml",
+    "plugins/codex/rules/mithran-subagents.md",
+    "plugins/grok/config.toml",
+    "plugins/grok/rules/mithran-subagents.md",
     "plugins/opencode/index.mjs",
     "packages/setup-cli/bin/mithran-setup.mjs",
     "README.md",
@@ -218,9 +231,60 @@ test("Zero internal LLM/cloud/infra provider names appear in skills, rules, mani
     "plugins/claude-code-sandbox/skills/mithran-fleet/SKILL.md",
     "plugins/cursor/rules/mithran.mdc",
     "plugins/antigravity/rules/mithran-subagents.md",
+    "plugins/codex/config.toml",
+    "plugins/codex/rules/mithran-subagents.md",
+    "plugins/grok/config.toml",
+    "plugins/grok/rules/mithran-subagents.md",
     "packages/setup-cli/bin/mithran-setup.mjs",
     "README.md",
   ]) {
     assert.doesNotMatch(readUtf8(rel), /\bgoogle\b/i, `${rel} must not mention Google`);
+  }
+});
+
+test("setup-cli detects and configures codex, agy, and grok idempotently", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "mithran-setup-harnesses-"));
+  try {
+    fs.mkdirSync(path.join(tmpHome, ".codex"), { recursive: true });
+    fs.mkdirSync(path.join(tmpHome, ".agy"), { recursive: true });
+    fs.mkdirSync(path.join(tmpHome, ".grok"), { recursive: true });
+    fs.writeFileSync(path.join(tmpHome, ".grok", "config.toml"), 'model = "grok-4.7"\n', "utf8");
+
+    const detected = detectInstalledTools(tmpHome);
+    assert.ok(detected.includes("codex"));
+    assert.ok(detected.includes("agy"));
+    assert.ok(detected.includes("grok"));
+
+    const prodEp = { mcpUrl: "https://mcp.mithran.cloud/mcp", consoleUrl: "https://console.mithran.cloud" };
+    const sbEp = { mcpUrl: "https://mcp.sandbox.mithran.cloud/mcp", consoleUrl: "https://console.sandbox.mithran.cloud" };
+
+    configureCodex(tmpHome, prodEp);
+    configureGrok(tmpHome, prodEp);
+    configureAntigravity(tmpHome, prodEp);
+
+    const codexToml = fs.readFileSync(path.join(tmpHome, ".codex", "config.toml"), "utf8");
+    assert.ok(codexToml.includes('[mcp_servers.mithran]'));
+    assert.ok(codexToml.includes('url = "https://mcp.mithran.cloud/mcp"'));
+
+    const grokToml = fs.readFileSync(path.join(tmpHome, ".grok", "config.toml"), "utf8");
+    assert.ok(grokToml.includes('model = "grok-4.7"'), "existing grok settings must be preserved");
+    assert.ok(grokToml.includes('[mcp_servers.mithran]'));
+    assert.ok(grokToml.includes('url = "https://mcp.mithran.cloud/mcp"'));
+
+    // Re-running with sandbox endpoint updates in place without duplicating sections.
+    configureGrok(tmpHome, sbEp);
+    const grokUpdated = fs.readFileSync(path.join(tmpHome, ".grok", "config.toml"), "utf8");
+    assert.equal((grokUpdated.match(/\[mcp_servers\.mithran\]/g) || []).length, 1);
+    assert.ok(grokUpdated.includes('url = "https://mcp.sandbox.mithran.cloud/mcp"'));
+
+    const agyJson = JSON.parse(
+      fs.readFileSync(path.join(tmpHome, ".gemini", "antigravity", "mcp_config.json"), "utf8")
+    );
+    assert.equal(agyJson.mcpServers.mithran.serverUrl, "https://mcp.mithran.cloud/mcp");
+
+    assert.ok(readUtf8("plugins/grok/config.toml").includes("grok mcp add --transport http mithran https://mcp.mithran.cloud/mcp"));
+    assert.ok(readUtf8("plugins/codex/config.toml").includes("codex mcp add mithran --url https://mcp.mithran.cloud/mcp"));
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });

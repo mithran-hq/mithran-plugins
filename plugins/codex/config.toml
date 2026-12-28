@@ -1,3 +1,6 @@
-# Mithran MCP Server (add to ~/.codex/config.toml)
+# Mithran MCP Server for Codex CLI
+# Quick CLI command:
+#   codex mcp add mithran --url https://mcp.mithran.cloud/mcp
+# Or add directly to ~/.codex/config.toml:
 [mcp_servers.mithran]
 url = "https://mcp.mithran.cloud/mcp"
