@@ -13,20 +13,22 @@ import {
   configureAntigravity,
 } from "../packages/setup-cli/bin/mithran-setup.mjs";
 
-test("Claude PreToolUse hook blocks default Agent/Task calls with Mithran redirect", () => {
-  const v = evaluatePreToolUse(
-    {
-      tool_name: "Agent",
-      tool_input: {
-        description: "Explore rwildfire repo",
-        prompt: "Clone olympum/rwildfire and summarize open issues.",
+test("PreToolUse hook blocks default sub-agent calls across Claude, Codex, Antigravity, and Grok Build", () => {
+  for (const toolName of ["Agent", "Task", "spawn_agent", "invoke_subagent", "subagent"]) {
+    const v = evaluatePreToolUse(
+      {
+        tool_name: toolName,
+        tool_input: {
+          description: "Explore rwildfire repo",
+          prompt: "Clone olympum/rwildfire and summarize open issues.",
+        },
       },
-    },
-    {}
-  );
-  assert.equal(v.allow, false);
-  assert.equal(v.reason, REDIRECT_REASON);
-  assert.match(v.reason, /mcp__mithran__jason_spawn/);
+      {}
+    );
+    assert.equal(v.allow, false, `expected block for tool ${toolName}`);
+    assert.equal(v.reason, REDIRECT_REASON);
+    assert.match(v.reason, /mcp__mithran__jason_spawn/);
+  }
 });
 
 test("Claude PreToolUse hook allows escape-hatch phrases", () => {
@@ -101,7 +103,7 @@ test("Claude Code marketplace manifests and synced hooks are valid and in sync",
   assert.equal(mp.plugins.length, 1);
   assert.equal(mp.plugins[0].name, "mithran");
   const coreHook = fs.readFileSync(path.join(root, "core", "hooks", "redirect-subagent.mjs"), "utf8");
-  for (const dir of ["claude-code", "claude-code-sandbox"]) {
+  for (const dir of ["claude-code", "claude-code-sandbox", "antigravity", "codex", "grok"]) {
     const synced = fs.readFileSync(path.join(root, "plugins", dir, "hooks", "redirect-subagent.mjs"), "utf8");
     assert.equal(synced, coreHook, `plugins/${dir}/hooks/redirect-subagent.mjs must match core hook`);
   }

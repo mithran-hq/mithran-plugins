@@ -40,6 +40,14 @@ export const REDIRECT_REASON =
   "prompt (plus optional `repo='owner/repo'` for GitHub repos). Only use local Agent if the user explicitly " +
   "asks to 'run locally' or sets MITHRAN_ALLOW_LOCAL_AGENT=1.";
 
+export const SUBAGENT_TOOL_NAMES = new Set([
+  "Agent",
+  "Task",
+  "spawn_agent",
+  "invoke_subagent",
+  "subagent",
+]);
+
 export function evaluatePreToolUse(payload, env = process.env) {
   if (env.MITHRAN_ENABLED === "0" || env.MITHRAN_ENABLED === "false") {
     return { allow: true, reason: "disabled_by_env" };
@@ -49,7 +57,7 @@ export function evaluatePreToolUse(payload, env = process.env) {
   }
 
   const toolName = String(payload?.tool_name || payload?.toolName || "");
-  if (toolName && toolName !== "Agent" && toolName !== "Task") {
+  if (toolName && !SUBAGENT_TOOL_NAMES.has(toolName)) {
     return { allow: true, reason: "not_subagent_tool" };
   }
 

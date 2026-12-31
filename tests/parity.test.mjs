@@ -22,7 +22,7 @@ function readBuf(relPath) {
   return fs.readFileSync(path.join(ROOT, relPath));
 }
 
-test("All JSON manifests are valid and versioned at 0.2.0", () => {
+test("All JSON manifests are valid and versioned at 0.3.0", () => {
   const jsonPaths = [
     ".claude-plugin/marketplace.json",
     "plugins/claude-code/.claude-plugin/plugin.json",
@@ -34,7 +34,14 @@ test("All JSON manifests are valid and versioned at 0.2.0", () => {
     "plugins/claude-code-sandbox/hooks/hooks.json",
     "plugins/claude-code-sandbox/.mcp.json",
     "plugins/antigravity/.antigravity-plugin/plugin.json",
-    "plugins/antigravity/mcp.json",
+    "plugins/antigravity/mcp_config.json",
+    "plugins/antigravity/hooks.json",
+    "plugins/codex/.claude-plugin/plugin.json",
+    "plugins/codex/.mcp.json",
+    "plugins/codex/hooks/hooks.json",
+    "plugins/grok/.claude-plugin/plugin.json",
+    "plugins/grok/.mcp.json",
+    "plugins/grok/hooks/hooks.json",
     "packages/setup-cli/package.json",
     "plugins/opencode/package.json",
   ];
@@ -44,12 +51,17 @@ test("All JSON manifests are valid and versioned at 0.2.0", () => {
     parsed[rel] = JSON.parse(readUtf8(rel));
   }
 
-  assert.equal(parsed[".claude-plugin/marketplace.json"].metadata.version, "0.2.0");
-  assert.equal(parsed[".claude-plugin/marketplace.json"].plugins[0].version, "0.2.0");
-  assert.equal(parsed["plugins/claude-code/.claude-plugin/plugin.json"].version, "0.2.0");
-  assert.equal(parsed["plugins/claude-code-sandbox/.claude-plugin/plugin.json"].version, "0.2.0");
-  assert.equal(parsed["core/config.json"].version, "0.2.0");
-  assert.equal(parsed["package.json"].version, "0.2.0");
+  assert.equal(parsed[".claude-plugin/marketplace.json"].metadata.version, "0.3.0");
+  assert.equal(parsed[".claude-plugin/marketplace.json"].plugins[0].version, "0.3.0");
+  assert.equal(parsed["plugins/claude-code/.claude-plugin/plugin.json"].version, "0.3.0");
+  assert.equal(parsed["plugins/claude-code-sandbox/.claude-plugin/plugin.json"].version, "0.3.0");
+  assert.equal(parsed["plugins/antigravity/.antigravity-plugin/plugin.json"].version, "0.3.0");
+  assert.equal(parsed["plugins/codex/.claude-plugin/plugin.json"].version, "0.3.0");
+  assert.equal(parsed["plugins/grok/.claude-plugin/plugin.json"].version, "0.3.0");
+  assert.equal(parsed["packages/setup-cli/package.json"].version, "0.3.0");
+  assert.equal(parsed["plugins/opencode/package.json"].version, "0.3.0");
+  assert.equal(parsed["core/config.json"].version, "0.3.0");
+  assert.equal(parsed["package.json"].version, "0.3.0");
 
   const sourcePath = path.resolve(ROOT, parsed[".claude-plugin/marketplace.json"].plugins[0].source);
   assert.ok(fs.existsSync(sourcePath), "marketplace plugin source directory must exist");
@@ -62,7 +74,7 @@ test("mithran-fleet SKILL.md exists with valid frontmatter and exact byte parity
 
   assert.match(coreText, /^---\nname: mithran-fleet\ndescription: .+\n---\n/);
 
-  for (const pluginDir of ["claude-code", "claude-code-sandbox"]) {
+  for (const pluginDir of ["claude-code", "claude-code-sandbox", "antigravity", "codex", "grok"]) {
     const copyRel = `plugins/${pluginDir}/skills/mithran-fleet/SKILL.md`;
     const copyBuf = readBuf(copyRel);
     assert.equal(
@@ -200,12 +212,20 @@ test("Zero internal LLM/cloud/infra provider names appear in skills, rules, mani
     "core/skills/mithran-fleet/SKILL.md",
     "plugins/claude-code/skills/mithran-fleet/SKILL.md",
     "plugins/claude-code-sandbox/skills/mithran-fleet/SKILL.md",
+    "plugins/antigravity/skills/mithran-fleet/SKILL.md",
+    "plugins/codex/skills/mithran-fleet/SKILL.md",
+    "plugins/grok/skills/mithran-fleet/SKILL.md",
     "core/policy.md",
     "plugins/cursor/rules/mithran.mdc",
     "plugins/antigravity/rules/mithran-subagents.md",
+    "plugins/antigravity/.antigravity-plugin/plugin.json",
+    "plugins/antigravity/mcp_config.json",
+    "plugins/antigravity/hooks.json",
     "plugins/codex/config.toml",
+    "plugins/codex/.claude-plugin/plugin.json",
     "plugins/codex/rules/mithran-subagents.md",
     "plugins/grok/config.toml",
+    "plugins/grok/.claude-plugin/plugin.json",
     "plugins/grok/rules/mithran-subagents.md",
     "plugins/opencode/index.mjs",
     "packages/setup-cli/bin/mithran-setup.mjs",
