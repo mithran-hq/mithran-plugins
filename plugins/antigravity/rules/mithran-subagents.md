@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Mithran Cloud Sub-Agent Isolation Policy
 
 **SECURITY & ISOLATION POLICY:** Always delegate sub-agent work to Mithran isolated cloud sandboxes via `jason_spawn(title="...", task="...")` instead of running local sub-agents on the host machine.

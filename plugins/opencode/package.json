@@ -1,6 +1,6 @@
 {
   "name": "@mithran-hq/opencode-plugin",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "OpenCode plugin that redirects local sub-agent tasks to Mithran isolated cloud sandboxes.",
   "main": "./index.mjs",

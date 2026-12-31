@@ -1,8 +1,8 @@
 {
   "name": "@mithran-hq/setup",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "One-command setup CLI to connect Claude Code, OpenCode, Cursor, Antigravity, and Codex to Mithran isolated cloud sub-agents.",
+  "description": "One-command setup CLI to connect Claude Code, Codex CLI, Antigravity, Grok Build, OpenCode, and Cursor to Mithran isolated cloud sub-agents.",
   "bin": {
     "mithran-setup": "./bin/mithran-setup.mjs"
   },

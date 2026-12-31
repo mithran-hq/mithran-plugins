@@ -1,0 +1,16 @@
+{
+  "redirect-subagent": {
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/redirect-subagent.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

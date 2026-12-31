@@ -1,9 +1,9 @@
 {
   "name": "@mithran-hq/mithran-plugins",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Official Mithran AI client plugins, hooks, and setup CLI for Claude Code, OpenCode, Cursor, Antigravity, and Codex.",
+  "description": "Official Mithran AI client plugins, hooks, skills, and setup CLI for Claude Code, Codex CLI, Antigravity, Grok Build, OpenCode, and Cursor.",
   "workspaces": [
     "plugins/opencode",
     "packages/setup-cli"
